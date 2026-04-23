@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNDEC Parking - QR Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-brand"><h1><i class="fas fa-qrcode"></i> GNDEC Scanner</h1></div>
+            <div class="nav-menu">
+                <select id="scanType" class="scan-select">
+                    <option value="entry">🚪 Entry Scan</option>
+                    <option value="exit">🚗 Exit Scan</option>
+                </select>
+                <a href="index.html" class="btn btn-outline"><i class="fas fa-home"></i> Home</a>
+                <a href="admin.html" class="btn btn-admin"><i class="fas fa-chart-bar"></i> Admin</a>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div class="scanner-section">
+                <h2 id="scanTitle"><i class="fas fa-camera"></i> Scan QR for Entry</h2>
+                
+                <!-- Manual QR Input -->
+                <div style="margin: 20px 0;">
+                    <label style="display: block; margin-bottom: 10px; color: var(--text-secondary); font-weight: 500;">
+                        <i class="fas fa-keyboard"></i> Manual QR Entry:
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="qrInput" placeholder="Paste or type QR Code here" 
+                               style="flex: 1; padding: 15px; border: 2px solid #e2e8f0; border-radius: 15px; font-size: 14px;">
+                        <button class="btn btn-primary" onclick="processScan()" style="padding: 15px 30px;">
+                            <i class="fas fa-check"></i> Verify
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- QR Code Dropdown Select -->
+                <div style="margin: 25px 0;">
+                    <label style="display: block; margin-bottom: 10px; color: var(--text-secondary); font-weight: 500;">
+                        <i class="fas fa-list"></i> Or Select a Test QR Code:
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="qrSelect" style="flex: 1; padding: 15px; border: 2px solid #e2e8f0; border-radius: 15px; font-size: 14px; font-family: 'Poppins', sans-serif; cursor: pointer;">
+                            <option value="">-- Select a vehicle --</option>
+                            <optgroup label="🚗 Cars">
+                                <option value="GNDEC|PB10AB1234|2020cs101|student|a1b2c3d4">Arjun Singh - PB10AB1234 (Student - CSE)</option>
+                                <option value="GNDEC|PB10EF9012|faculty_cse|faculty|i9j0k1l2">Dr. Rajesh Kumar - PB10EF9012 (Faculty - CSE)</option>
+                            </optgroup>
+                            <optgroup label="🏍️ Bikes">
+                                <option value="GNDEC|PB10CD5678|2021me045|student|e5f6g7h8">Priya Sharma - PB10CD5678 (Student - Mechanical)</option>
+                                <option value="GNDEC|PB10GH3456|staff_lib|staff|m3n4o5p6">Sunita Verma - PB10GH3456 (Staff - Library)</option>
+                            </optgroup>
+                            <optgroup label="🚲 Bicycles">
+                                <option value="GNDEC|PB10IJ7890|2022ec078|student|q7r8s9t0">Rahul Gupta - PB10IJ7890 (Student - Electronics)</option>
+                            </optgroup>
+                        </select>
+                        <button class="btn btn-secondary" onclick="useSelectedQR()" style="padding: 15px 30px;">
+                            <i class="fas fa-arrow-right"></i> Use Selected
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Result Display -->
+                <div id="scanResult"></div>
+                
+                <hr style="margin: 30px 0;">
+                
+                <!-- Quick Info -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 15px;">
+                    <h4 style="margin-bottom: 15px; color: var(--text-primary);">
+                        <i class="fas fa-info-circle"></i> Registered Vehicles
+                    </h4>
+                    <table style="width: 100%; font-size: 14px;">
+                        <thead>
+                            <tr style="color: var(--text-secondary);">
+                                <th style="padding: 8px; text-align: left;">User</th>
+                                <th style="padding: 8px; text-align: left;">Vehicle</th>
+                                <th style="padding: 8px; text-align: left;">Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Arjun Singh</td><td>PB10AB1234</td><td>🚗 Car</td></tr>
+                            <tr><td>Priya Sharma</td><td>PB10CD5678</td><td>🏍️ Bike</td></tr>
+                            <tr><td>Dr. Rajesh Kumar</td><td>PB10EF9012</td><td>🚗 Car</td></tr>
+                            <tr><td>Sunita Verma</td><td>PB10GH3456</td><td>🏍️ Bike</td></tr>
+                            <tr><td>Rahul Gupta</td><td>PB10IJ7890</td><td>🚲 Bicycle</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let currentScanType = 'entry';
+        
+        // Update title when scan type changes
+        document.getElementById('scanType').addEventListener('change', (e) => {
+            currentScanType = e.target.value;
+            document.getElementById('scanTitle').innerHTML = `<i class="fas fa-camera"></i> Scan QR for ${currentScanType === 'entry' ? 'Entry' : 'Exit'}`;
+        });
+        
+        // Use selected QR from dropdown
+        function useSelectedQR() {
+            const select = document.getElementById('qrSelect');
+            const selectedValue = select.value;
+            
+            if (!selectedValue) {
+                showToast('Please select a vehicle', 'error');
+                return;
+            }
+            
+            document.getElementById('qrInput').value = selectedValue;
+            showToast('QR Code loaded! Click Verify to process', 'success');
+            
+            // Optional: Auto-process after selection
+            // setTimeout(() => processScan(), 500);
+        }
+        
+        // Process the QR scan
+        async function processScan() {
+            const qrData = document.getElementById('qrInput').value.trim();
+            const resultDiv = document.getElementById('scanResult');
+            
+            if (!qrData) {
+                resultDiv.innerHTML = '<div class="result-card error"><div class="result-icon"><i class="fas fa-times-circle"></i></div><h3>Error</h3><p>Please enter or select a QR Code</p></div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading-spinner"></div>';
+            
+            const endpoint = currentScanType === 'entry' ? '/verify-qr-entry' : '/verify-qr-exit';
+            
+            try {
+                const res = await fetch(API_URL + endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ qrData })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = `<div class="result-card success">`;
+                    html += `<div class="result-icon"><i class="fas fa-check-circle"></i></div>`;
+                    html += `<h3>✅ ${currentScanType === 'entry' ? 'Entry' : 'Exit'} Approved!</h3>`;
+                    html += `<p><strong>${data.user.name}</strong><br>`;
+                    html += `${data.user.vehicle_number} (${data.user.vehicle_type})</p>`;
+                    
+                    if (currentScanType === 'entry' && data.slot) {
+                        html += `<p style="margin-top:15px;padding:15px;background:rgba(17,153,142,0.1);border-radius:10px;">`;
+                        html += `<strong>📍 Allocated Slot: ${data.slot.number}</strong><br>`;
+                        html += `${data.slot.location}</p>`;
+                    }
+                    
+                    if (currentScanType === 'exit' && data.parking_details) {
+                        html += `<p style="margin-top:15px;padding:15px;background:rgba(17,153,142,0.1);border-radius:10px;">`;
+                        html += `<strong>⏱️ Duration: ${data.parking_details.duration_display}</strong><br>`;
+                        html += `Slot ${data.parking_details.slot_number} is now available</p>`;
+                    }
+                    
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                    
+                    // Clear inputs after successful scan
+                    document.getElementById('qrInput').value = '';
+                    document.getElementById('qrSelect').value = '';
+                    
+                } else {
+                    resultDiv.innerHTML = `<div class="result-card error"><div class="result-icon"><i class="fas fa-times-circle"></i></div><h3>❌ Access Denied</h3><p>${data.message}</p></div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = '<div class="result-card error"><div class="result-icon"><i class="fas fa-exclamation-triangle"></i></div><h3>Server Error</h3><p>Is the server running on port 3000?</p></div>';
+            }
+        }
+        
+        // Enter key to submit
+        document.getElementById('qrInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processScan();
+        });
+        
+        // Toast notification
+        function showToast(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Auto-fill QR when dropdown changes (optional)
+        document.getElementById('qrSelect').addEventListener('change', (e) => {
+            if (e.target.value) {
+                document.getElementById('qrInput').value = e.target.value;
+            }
+        });
+    </script>
+</body>
+</html>

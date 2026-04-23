@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNDEC Parking Allotment System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginUsername" placeholder="Username" value="2020cs101" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" value="student123" required>
+                </div>
+                <button type="submit">Login <i class="fas fa-arrow-right"></i></button>
+            </form>
+            <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+            <p style="margin-top:10px;font-size:14px;"><i class="fas fa-info-circle"></i> Test: 2020cs101 / student123</p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2><i class="fas fa-user-plus"></i> Register</h2>
+            <form id="registerForm">
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="regFullName" placeholder="Full Name" required></div>
+                <div class="input-group"><i class="fas fa-id-card"></i><input type="text" id="regUsername" placeholder="Username" required></div>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="Email" required></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Password" required></div>
+                <div class="input-group"><i class="fas fa-phone"></i><input type="tel" id="regPhone" placeholder="Phone"></div>
+                <div class="input-group"><i class="fas fa-id-card"></i><input type="text" id="regRollNumber" placeholder="Roll Number" required></div>
+                <div class="input-group"><i class="fas fa-car"></i><input type="text" id="regVehicle" placeholder="Vehicle Number" required></div>
+                <div class="input-group"><i class="fas fa-motorcycle"></i>
+                    <select id="regVehicleType"><option value="car">Car</option><option value="bike">Bike</option><option value="bicycle">Bicycle</option></select>
+                </div>
+                <div class="input-group"><i class="fas fa-users"></i>
+                    <select id="regUserType"><option value="student">Student</option><option value="faculty">Faculty</option><option value="staff">Staff</option></select>
+                </div>
+                <div class="input-group"><i class="fas fa-building"></i><input type="text" id="regDepartment" placeholder="Department" required></div>
+                <button type="submit">Register <i class="fas fa-check"></i></button>
+            </form>
+            <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal" id="qrModal">
+        <div class="modal-content qr-modal-content">
+            <span class="close" onclick="closeModal('qrModal')">&times;</span>
+            <h2><i class="fas fa-qrcode"></i> Your Parking QR Code</h2>
+            <div class="qr-display">
+                <p>Scan this QR code at entry/exit gates</p>
+                <div id="qrImageContainer" class="qr-image-container"></div>
+                <div id="qrCodeText" class="qr-code-text"></div>
+                <button onclick="printQRCode()" class="btn btn-primary"><i class="fas fa-print"></i> Print QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><i class="fas fa-parking"></i> GNDEC Parking System</h1>
+            </div>
+            <div class="nav-menu">
+                <span id="userDisplay" style="display:none;">
+                    <i class="fas fa-user-circle"></i> Welcome, <span id="userName"></span>
+                </span>
+                <button class="btn btn-outline" id="showQRBtn" style="display:none;" onclick="showQRCode()">
+                    <i class="fas fa-qrcode"></i> My QR
+                </button>
+                <button class="btn btn-primary" id="loginBtn" onclick="showLoginModal()">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="btn btn-secondary" id="logoutBtn" style="display:none;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+                <a href="scanner.html" class="btn btn-outline">
+                    <i class="fas fa-camera"></i> Scanner
+                </a>
+                <a href="admin.html" class="btn btn-admin">
+                    <i class="fas fa-chart-bar"></i> Admin
+                </a>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div class="dashboard" id="dashboard" style="display:none;">
+                <div class="dashboard-header">
+                    <h2><i class="fas fa-parking"></i> Available Parking Slots</h2>
+                    <div class="stats-summary" id="statsSummary"></div>
+                </div>
+                
+                <div class="filter-section">
+                    <label><i class="fas fa-filter"></i> Filter:</label>
+                    <select id="vehicleFilter" onchange="loadSlots()">
+                        <option value="">All Slots</option>
+                        <option value="car">🚗 Cars</option>
+                        <option value="bike">🏍️ Bikes</option>
+                        <option value="bicycle">🚲 Bicycles</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="loadSlots()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+
+                <div class="slots-grid" id="slotsContainer">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <div class="bookings-section" id="bookingsSection" style="display:none;">
+                <h2><i class="fas fa-history"></i> My Parking History</h2>
+                <div class="bookings-list" id="bookingsList"></div>
+            </div>
+
+            <div class="welcome-section" id="welcomeSection">
+                <div class="welcome-content">
+                    <h2>Welcome to GNDEC Parking Allotment System</h2>
+                    <p>Smart • Efficient • Secure • Free</p>
+                    <div class="features">
+                        <div class="feature-card">
+                            <i class="fas fa-qrcode feature-icon"></i>
+                            <h3>QR Code Entry</h3>
+                            <p>Scan QR for quick entry/exit</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-chart-line feature-icon"></i>
+                            <h3>Real-time Availability</h3>
+                            <p>Check slots in real-time</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-shield-alt feature-icon"></i>
+                            <h3>Secure & Free</h3>
+                            <p>100% free for GNDEC</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-clock feature-icon"></i>
+                            <h3>Track History</h3>
+                            <p>Complete parking history</p>
+                        </div>
+                    </div>
+                    <div class="welcome-stats">
+                        <div class="welcome-stat-item"><i class="fas fa-car"></i><span id="welcomeCarSlots">15</span><p>Car Slots</p></div>
+                        <div class="welcome-stat-item"><i class="fas fa-motorcycle"></i><span id="welcomeBikeSlots">20</span><p>Bike Slots</p></div>
+                        <div class="welcome-stat-item"><i class="fas fa-bicycle"></i><span id="welcomeBicycleSlots">10</span><p>Bicycle Slots</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
